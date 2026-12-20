@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Al Aromas – Sales GST</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f6b66">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--ink:#10222b;--bg:#eef2f5;--card:#fff;--ac:#0f6b66;--bad:#b3261e;--ok:#1b7a3a;--ln:#c9d3da}
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ac);color:#fff;padding:12px 16px;font-size:20px;font-weight:700}
+nav{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:12px 4px;font:inherit;font-weight:600;border:2px solid var(--ln);background:#fff;border-radius:8px;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px}.wide{max-width:none}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:14px 0 4px}label small{font-weight:400;color:#51636d}
+input,select{width:100%;font:inherit;padding:12px;border:2px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #f0b429;outline-offset:1px}
+.seg{display:flex;gap:8px}.seg button{flex:1}
+button{font:inherit;cursor:pointer}.btn{padding:14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-weight:700;width:100%;margin-top:8px}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}.seg button{padding:12px;border:2px solid var(--ln);background:#fff;border-radius:8px;font-weight:600}
+.seg button.on{border-color:var(--ac);background:#dff1ef;color:var(--ac)}
+#err{display:none;background:#fde8e6;border:2px solid var(--bad);color:#7a1511;border-radius:8px;padding:10px;margin-bottom:12px}
+#ban{display:none;background:#fff4d6;border:2px solid #f0b429;border-radius:8px;padding:10px;margin-bottom:12px}
+#pv{background:#f4f8f8;border:1px dashed var(--ac);border-radius:8px;padding:10px;margin-top:14px;font-variant-numeric:tabular-nums}
+#pv div{display:flex;justify-content:space-between}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;background:var(--ok);color:#fff;padding:14px;border-radius:10px;display:none;z-index:9;font-weight:600}
+.chip{display:inline-block;margin-top:6px;padding:6px 10px;border:1px solid var(--ac);border-radius:16px;color:var(--ac);background:#fff;font-size:15px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--ln);border-radius:10px}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--ln);padding:6px 8px}th{background:#dfe8ee;position:sticky;top:0}td.r{text-align:right}tfoot td{font-weight:700;background:#dfe8ee}
+tr.new td{background:#e4f6e8}.x{padding:4px 8px;border:1px solid var(--bad);color:var(--bad);background:#fff;border-radius:6px}
+.hide{display:none}p.h{color:#51636d;font-size:15px;margin:4px 0}
+</style></head><body>
+<header>Al Aromas – Sales GST</header>
+<nav><button id="t0" class="on">Add sale</button><button id="t1">Sheet (<span id="cnt">0</span>)</button><button id="t2">Backup &amp; devices</button></nav>
+<div id="ban"></div>
+
+<main id="v0">
+<div id="err" role="alert"></div>
+<div class="card">
+<label for="d">1. Date of sale</label><input id="d" type="date">
+<label for="b">2. Bill number</label><input id="b" autocomplete="off"><span id="sug"></span>
+<label for="n">3. Customer name</label><input id="n" autocomplete="off">
+<label for="s">4. Customer's state <small>(decides CGST+SGST or IGST)</small></label><select id="s"></select>
+<label>5. Does the customer have a GST number?</label>
+<div class="seg"><button id="g0" class="on" type="button">No (Urd)</button><button id="g1" type="button">Yes</button></div>
+<input id="g" class="hide" placeholder="15-character GST number" maxlength="15" autocapitalize="characters" style="margin-top:8px">
+<label for="c">6. City / area <small>(optional)</small></label><input id="c" autocomplete="off">
+<label for="a">7. Total bill amount in ₹ <small>(including GST)</small></label><input id="a" inputmode="decimal" placeholder="e.g. 2808.50">
+<label for="q">8. Quantity</label><input id="q" inputmode="numeric" placeholder="e.g. 2">
+<div id="pv"></div>
+<button class="btn" id="save">UPDATE – save this sale</button>
+</div></main>
+
+<main id="v1" class="hide wide">
+<div class="card"><label for="m" style="margin-top:0">Month</label><select id="m"></select>
+<button class="btn" id="ex1">Export Excel (this month + history)</button></div>
+<div class="tw" id="tb"></div><div id="cx"></div></main>
+
+<main id="v2" class="hide">
+<div class="card"><b>Export to Excel</b><p class="h">Opens in Excel. First sheet = month chosen on the Sheet tab, then older months, then All Entries.</p><button class="btn" id="ex2">Export Excel</button></div>
+<div class="card"><b>Backup / move data between devices</b>
+<p class="h">Save the file into a shared Google Drive / OneDrive folder. On the other device, open that file here – entries are merged, nothing is ever removed.</p>
+<button class="btn" id="bk">Save backup file</button><button class="btn alt" id="sh">Share backup file…</button>
+<label for="lf">Load a backup file from another device</label><input id="lf" type="file" accept=".json"><p class="h" id="lm"></p></div>
+<div class="card"><b>Settings</b><p class="h">Used automatically for every new sale.</p>
+<label for="sh0">Your own state</label><select id="sh0"></select>
+<label for="sx">HSN code</label><input id="sx"><label for="su">Unit (UQC)</label><input id="su"><label for="sr">GST rate %</label><input id="sr" inputmode="numeric">
+<button class="btn alt" id="ss">Save settings</button></div></main>
+<div id="toast"></div>
+
+<script>
+const ST={"01":"Jammu & Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","11":"Sikkim","12":"Arunachal Pradesh","13":"Nagaland","14":"Manipur","15":"Mizoram","16":"Tripura","17":"Meghalaya","18":"Assam","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","26":"Dadra & Nagar Haveli and Daman & Diu","27":"Maharashtra","29":"Karnataka","30":"Goa","31":"Lakshadweep","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","35":"Andaman & Nicobar","36":"Telangana","37":"Andhra Pradesh","38":"Ladakh","97":"Other Territory"};
+const K='alaromas_v1',$=i=>document.getElementById(i);
+let DB=load(),gm=0,sel='',lastId='';
+function load(){for(const k of[K,K+'_b']){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.entries)return d}catch(e){}}return{entries:[],set:{home:'27',hsn:'3303',uqc:'NOS',rate:18},lb:0}}
+function persist(){try{const s=JSON.stringify(DB);localStorage.setItem(K,s);localStorage.setItem(K+'_b',s);return localStorage.getItem(K)===s&&localStorage.getItem(K+'_b')===s}catch(e){return false}}
+const m2=p=>(p/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(e){const D=100+e.rate,G=e.amt,H=Math.floor((G*200+D)/(2*D)),T=G-H,nat=e.state===DB.set.home?'CGST':'IGST';
+const CG=nat==='CGST'?(T+1>>1):0;return{H,T,nat,CG,SG:nat==='CGST'?T-CG:0,IG:nat==='IGST'?T:0}}
+function gstOK(g){if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))return false;const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';let s=0;
+for(let i=0;i<14;i++){const p=A.indexOf(g[i])*(i%2?2:1);s+=Math.floor(p/36)+p%36}return A[(36-s%36)%36]===g[14]}
+const mk=e=>e.date.slice(0,7),ml=k=>{const[y,m]=k.split('-');return new Date(y,m-1).toLocaleString('en-GB',{month:'short',year:'numeric'})};
+const act=()=>DB.entries.filter(e=>!e.voided).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+function row(e,n){const c=calc(e);return{n,date:e.date,bill:e.bill,name:e.name,rate:e.rate/100,nat:c.nat,G:e.amt,H:c.H,CG:c.CG,SG:c.SG,IG:c.IG,T:c.T,GR:e.amt,gst:e.gstin||'Urd',hsn:e.hsn,qty:e.qty,uqc:e.uqc,place:e.place,id:e.id}}
+const HEAD=['SRNO','DATE','BILLNO','NAME','RATE','Nature','Sales Amt','Taxable value','CGST','SGST','IGST','TOTAL GST','GROSS TOTAL','CLIENT GST','HSN/SAC','Qty','UQC','PLACE'];
+const fd=d=>d.split('-').reverse().join('-');
+function show(i){[0,1,2].forEach(k=>{$('v'+k).classList.toggle('hide',k!==i);$('t'+k).classList.toggle('on',k===i)});if(i===1)renderSheet();if(i===2)fillSet();scrollTo(0,0)}
+function tt(msg,bad){const t=$('toast');t.textContent=msg;t.style.background=bad?'#b3261e':'#1b7a3a';t.style.display='block';clearTimeout(tt.h);tt.h=setTimeout(()=>t.style.display='none',bad?9000:3500)}
+function banner(){const n=act().length,b=$('ban');$('cnt').textContent=n;if(n&&Date.now()-DB.lb>7*864e5){b.style.display='block';b.innerHTML='<b>Back up your data.</b> Last backup: '+(DB.lb?new Date(DB.lb).toLocaleDateString('en-GB'):'never')+'. Open “Backup &amp; devices” and tap Save backup file.'}else b.style.display='none'}
+function sugg(){const l=DB.entries.slice().sort((a,b)=>b.ts-a.ts)[0];$('sug').innerHTML='';if(!l)return;const nx=l.bill.replace(/(\d+)(\D*)$/,(m,d,s)=>String(+d+1).padStart(d.length,'0')+s);
+$('sug').innerHTML='<span class="p h">Last bill: '+l.bill+' </span> <button type="button" class="chip" id="use">Use '+nx+'</button>';$('use').onclick=()=>{$('b').value=nx;pv()}}
+function pv(){const a=$('a').value.trim(),r=DB.set.rate;if(!/^\d+(\.\d{1,2})?$/.test(a)||+a<=0){$('pv').innerHTML='<span class="h">Enter the amount to see the GST split.</span>';return}
+const e={amt:Math.round(a*100),rate:r,state:$('s').value},c=calc(e);$('pv').innerHTML='<div><span>Taxable value</span><b>₹'+m2(c.H)+'</b></div>'+(c.nat==='CGST'?'<div><span>CGST '+r/2+'%</span><b>₹'+m2(c.CG)+'</b></div><div><span>SGST '+r/2+'%</span><b>₹'+m2(c.SG)+'</b></div>':'<div><span>IGST '+r+'%</span><b>₹'+m2(c.IG)+'</b></div>')+'<div><span>Gross total</span><b>₹'+m2(e.amt)+'</b></div>'}
+function reset(){['b','n','g','c','a','q'].forEach(i=>$(i).value='');$('s').value=DB.set.home;setG(0);sugg();pv()}
+function setG(v){gm=v;$('g0').classList.toggle('on',!v);$('g1').classList.toggle('on',!!v);$('g').classList.toggle('hide',!v)}
+function err(l){const x=$('err');if(!l.length){x.style.display='none';return false}x.style.display='block';x.innerHTML='<b>Not saved – please fix:</b><br>'+l.map(s=>'• '+s).join('<br>');scrollTo(0,0);return true}
+function saveSale(){const E=[],d=$('d').value,b=$('b').value.trim(),n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value,g=$('g').value.trim().toUpperCase(),a=$('a').value.trim(),q=$('q').value.trim(),c=$('c').value.trim();
+if(!d)E.push('1. Choose the date.');else if(d>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10))E.push('1. The date is in the future.');
+if(!b)E.push('2. Enter the bill number.');else if(DB.entries.some(e=>!e.voided&&e.bill.toLowerCase()===b.toLowerCase()))E.push('2. Bill number '+b+' is already saved.');
+if(!n)E.push('3. Enter the customer name.');if(!s)E.push('4. Choose the state.');
+if(gm){if(!gstOK(g))E.push('5. The GST number is not valid. Check every character.');else if(s&&g.slice(0,2)!==s)E.push('5. GST number starts with '+g.slice(0,2)+' ('+(ST[g.slice(0,2)]||'?')+') but state chosen is '+ST[s]+'.')}
+if(!/^\d+(\.\d{1,2})?$/.test(a)||+a<=0)E.push('7. Enter the amount in numbers only (up to 2 decimals).');if(!/^[1-9]\d*$/.test(q))E.push('8. Quantity must be a whole number.');
+if(err(E))return;
+const e={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),ts:Date.now(),date:d,bill:b,name:n,state:s,gstin:gm?g:'',place:c?c+', '+ST[s]:ST[s],amt:Math.round(a*100),qty:+q,rate:DB.set.rate,hsn:DB.set.hsn,uqc:DB.set.uqc,voided:false};
+DB.entries.push(e);if(!persist()){DB.entries.pop();err(['Could not save on this device (storage full or blocked). Go to “Backup &amp; devices” and save a backup now.']);return}
+lastId=e.id;sel=mk(e);banner();tt('Saved ✓ Bill '+b+' – ₹'+m2(e.amt)+'. Tap “Sheet” to see it.');reset()}
+function renderSheet(){const ms=[...new Set(DB.entries.map(mk))].sort().reverse();if(!ms.length){$('m').innerHTML='';$('tb').innerHTML='<p style="padding:14px">No sales yet. Add your first sale.</p>';$('cx').innerHTML='';return}
+if(!ms.includes(sel))sel=ms[0];$('m').innerHTML=ms.map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+ml(k)+'</option>').join('');
+const L=act().filter(e=>mk(e)===sel).map((e,i)=>row(e,i+1)),T={G:0,H:0,CG:0,SG:0,IG:0,T:0,q:0};
+let h='<table><thead><tr>'+HEAD.map(x=>'<th>'+x+'</th>').join('')+'<th></th></tr></thead><tbody>';
+L.forEach(r=>{['G','H','CG','SG','IG','T'].forEach(k=>T[k]+=r[k]);T.q+=r.qty;h+='<tr'+(r.id===lastId?' class="new"':'')+'><td>'+r.n+'</td><td>'+fd(r.date)+'</td><td>'+esc(r.bill)+'</td><td>'+esc(r.name)+'</td><td>'+r.rate*100+'%</td><td>'+r.nat+'</td>'+[r.G,r.H,r.CG,r.SG,r.IG,r.T,r.GR].map(v=>'<td class="r">'+m2(v)+'</td>').join('')+'<td>'+r.gst+'</td><td>'+r.hsn+'</td><td>'+r.qty+'</td><td>'+r.uqc+'</td><td>'+esc(r.place)+'</td><td><button class="x" data-id="'+r.id+'">Cancel</button></td></tr>'});
+h+='</tbody><tfoot><tr><td colspan="6">TOTAL</td>'+[T.G,T.H,T.CG,T.SG,T.IG,T.T,T.G].map(v=>'<td class="r">'+m2(v)+'</td>').join('')+'<td colspan="2"></td><td>'+T.q+'</td><td colspan="3"></td></tr></tfoot></table>';$('tb').innerHTML=h;
+const V=DB.entries.filter(e=>e.voided&&mk(e)===sel);$('cx').innerHTML=V.length?'<div class="card" style="margin-top:12px"><b>Cancelled bills (kept for records)</b>'+V.map(e=>'<p class="h">'+fd(e.date)+' · '+esc(e.bill)+' · '+esc(e.name)+' · ₹'+m2(e.amt)+' · Reason: '+esc(e.reason)+'</p>').join('')+'</div>':''}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cancelBill(id){const e=DB.entries.find(x=>x.id===id);if(!e)return;const r=prompt('Cancel bill '+e.bill+'? It stays in your records as cancelled.\nType the reason:');if(!r||!r.trim())return;
+e.voided=true;e.reason=r.trim();e.ts=Date.now();if(!persist()){e.voided=false;tt('Could not save the cancellation.',1);return}banner();renderSheet();tt('Bill '+e.bill+' cancelled.')}
+/* ---------- Excel writer (formulas + stored values) ---------- */
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0}return t})();
+const crc=d=>{let c=-1;for(const b of d)c=CT[(c^b)&255]^c>>>8;return(c^-1)>>>0};
+const u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>24&255];
+function zip(fs){const te=new TextEncoder(),P=[],C=[];let o=0;for(const f of fs){const nm=te.encode(f.n),d=te.encode(f.d),cr=crc(d);
+const lh=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(0x800),0,0,0,0,0x21,0,...u32(cr),...u32(d.length),...u32(d.length),...u16(nm.length),0,0]);
+P.push(lh,nm,d);C.push(Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),0,0,0,0,0x21,0,...u32(cr),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,...u32(o)]),nm);o+=lh.length+nm.length+d.length}
+const cl=C.reduce((a,x)=>a+x.length,0);return new Blob([...P,...C,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,...u16(fs.length),...u16(fs.length),...u32(cl),...u32(o),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const S_=(r,v,s)=>'<c r="'+r+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>',N_=(r,v,s,f)=>'<c r="'+r+'" s="'+s+'">'+(f?'<f>'+esc(f)+'</f>':'')+'<v>'+v+'</v></c>';
+const serial=d=>{const[y,m,x]=d.split('-');return Date.UTC(y,m-1,x)/864e5+25569};
+const COLS='ABCDEFGHIJKLMNOPQR',W=[6,12,12,26,7,8,13,14,12,12,12,12,14,18,12,6,6,34];
+function sheet(title,list){const rs=list.map((e,i)=>row(e,i+1)),last=2+rs.length,sum={};let x='<row r="1">'+S_('A1',title,2)+'</row><row r="2">'+HEAD.map((h,i)=>S_(COLS[i]+2,h,1)).join('')+'</row>';
+rs.forEach((r,i)=>{const n=3+i,g='G'+n,h='H'+n,t='<row r="'+n+'">';['G','H','I','J','K','L','M'].forEach(k=>0);
+x+=t+N_('A'+n,r.n,3)+N_('B'+n,serial(r.date),4)+S_('C'+n,r.bill,3)+S_('D'+n,r.name,3)+N_('E'+n,r.rate,6)+S_('F'+n,r.nat,3)+N_(g,r.G/100,5)
++N_(h,r.H/100,5,'ROUND(G'+n+'/(1+E'+n+'),2)')
++N_('I'+n,r.CG/100,5,'IF(F'+n+'="CGST",INT((ROUND((G'+n+'-H'+n+')*100,0)+1)/2)/100,0)')
++N_('J'+n,r.SG/100,5,'IF(F'+n+'="CGST",(ROUND((G'+n+'-H'+n+')*100,0)-ROUND(I'+n+'*100,0))/100,0)')
++N_('K'+n,r.IG/100,5,'IF(F'+n+'="IGST",ROUND(G'+n+'-H'+n+',2),0)')
++N_('L'+n,r.T/100,5,'SUM(I'+n+':K'+n+')')+N_('M'+n,r.GR/100,5,'ROUND(H'+n+'+L'+n+',2)')
++S_('N'+n,r.gst,3)+S_('O'+n,r.hsn,3)+N_('P'+n,r.qty,7)+S_('Q'+n,r.uqc,3)+S_('R'+n,r.place,3)+'</row>';
+['G','H','CG','SG','IG','T','GR'].forEach(k=>sum[k]=(sum[k]||0)+r[k]);sum.q=(sum.q||0)+r.qty});
+const tn=last+1;x+='<row r="'+tn+'">'+['A','B','C','D','E','F'].map(c=>c==='D'?S_(c+tn,'TOTAL',9):S_(c+tn,'',9)).join('');
+[['G','G'],['H','H'],['I','CG'],['J','SG'],['K','IG'],['L','T'],['M','GR']].forEach(([c,k])=>x+=N_(c+tn,(sum[k]||0)/100,8,rs.length?'SUM('+c+'3:'+c+last+')':null));
+x+=S_('N'+tn,'',9)+S_('O'+tn,'',9)+N_('P'+tn,sum.q||0,8,rs.length?'SUM(P3:P'+last+')':null)+S_('Q'+tn,'',9)+S_('R'+tn,'',9)+'</row>';
+return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+W.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+x+'</sheetData><mergeCells count="1"><mergeCell ref="A1:R1"/></mergeCells></worksheet>'}
+function cancelSheet(V){let x='<row r="1">'+S_('A1','Cancelled bills',2)+'</row><row r="2">'+['DATE','BILLNO','NAME','AMOUNT','REASON'].map((h,i)=>S_('ABCDE'[i]+2,h,1)).join('')+'</row>';
+V.forEach((e,i)=>{const n=3+i;x+='<row r="'+n+'">'+N_('A'+n,serial(e.date),4)+S_('B'+n,e.bill,3)+S_('C'+n,e.name,3)+N_('D'+n,e.amt/100,5)+S_('E'+n,e.reason||'',3)+'</row>'});
+return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="5" width="22" customWidth="1"/></cols><sheetData>'+x+'</sheetData></worksheet>'}
+function exportXlsx(){if(!DB.entries.length){tt('Nothing to export yet.',1);return}
+const ms=[...new Set(DB.entries.map(mk))].sort().reverse();if(!ms.includes(sel))sel=ms[0];const order=[sel,...ms.filter(k=>k!==sel)],A=act(),sh=[];
+order.forEach(k=>sh.push([ml(k),'Output GST – '+ml(k),sheet('Output GST – '+ml(k),A.filter(e=>mk(e)===k))]));
+sh.push(['All Entries','Output GST – All entries',sheet('Output GST – All entries',A)]);
+const V=DB.entries.filter(e=>e.voided);if(V.length)sh.push(['Cancelled Bills','',cancelSheet(V)]);
+const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',PR='http://schemas.openxmlformats.org/package/2006/relationships',OR='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const f=[{n:'[Content_Types].xml',d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+{n:'_rels/.rels',d:X+'<Relationships xmlns="'+PR+'"><Relationship Id="rId1" Type="'+OR+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+{n:'xl/workbook.xml',d:X+'<workbook '+NS+' '+R+'><sheets>'+sh.map((s,i)=>'<sheet name="'+esc(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'},
+{n:'xl/_rels/workbook.xml.rels',d:X+'<Relationships xmlns="'+PR+'">'+sh.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+OR+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId99" Type="'+OR+'/styles" Target="styles.xml"/></Relationships>'},
+{n:'xl/styles.xml',d:X+'<styleSheet '+NS+'><numFmts count="2"><numFmt numFmtId="164" formatCode="dd\\-mm\\-yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="10"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" wrapText="1"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf borderId="1" applyBorder="1"/><xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="9" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="1" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="1" fillId="2" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs></styleSheet>'},
+...sh.map((s,i)=>({n:'xl/worksheets/sheet'+(i+1)+'.xml',d:s[2]}))];
+dl(zip(f),'AlAromas-GST-'+sel+'.xlsx');tt('Excel file created – check your Downloads.')}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+/* ---------- backup / merge ---------- */
+const bfile=()=>new File([JSON.stringify(DB)],'AlAromas-data-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+function marked(){DB.lb=Date.now();persist();banner()}
+function merge(inc){let add=0,upd=0;const by=new Map(DB.entries.map(e=>[e.id,e]));
+for(const e of inc.entries||[]){if(!e||!e.id||!e.date||!e.bill||!Number.isInteger(e.amt))continue;const o=by.get(e.id);if(!o){DB.entries.push(e);add++}else if(e.ts>o.ts){Object.assign(o,e);upd++}}
+const seen={},dup=[];act().forEach(e=>{const k=e.bill.toLowerCase();if(seen[k])dup.push(e.bill);seen[k]=1});persist();banner();return{add,upd,dup}}
+function fillSet(){$('sh0').innerHTML=Object.entries(ST).map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('');$('sh0').value=DB.set.home;$('sx').value=DB.set.hsn;$('su').value=DB.set.uqc;$('sr').value=DB.set.rate}
+/* ---------- wire up ---------- */
+$('d').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('s').innerHTML=Object.entries(ST).map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('');$('s').value=DB.set.home;
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>show(i));$('g0').onclick=()=>setG(0);$('g1').onclick=()=>setG(1);
+$('a').oninput=pv;$('s').onchange=pv;$('g').oninput=()=>$('g').value=$('g').value.toUpperCase();
+$('save').onclick=saveSale;$('ex1').onclick=$('ex2').onclick=exportXlsx;$('m').onchange=()=>{sel=$('m').value;renderSheet()};
+$('tb').onclick=e=>{const b=e.target.closest('[data-id]');if(b)cancelBill(b.dataset.id)};
+$('bk').onclick=()=>{dl(bfile(),bfile().name);marked();tt('Backup file saved – put it in your shared Drive folder.')};
+$('sh').onclick=async()=>{const f=bfile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});marked()}catch(e){}}else tt('Sharing is not available here – use “Save backup file”.',1)};
+$('lf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const r=merge(JSON.parse(await f.text()));$('lm').textContent='Done: '+r.add+' new, '+r.upd+' updated.'+(r.dup.length?' WARNING: same bill number on two entries: '+r.dup.join(', ')+'. Check the Sheet and cancel the wrong one.':'');tt('Backup merged ✓')}catch(e){tt('That file could not be read.',1)}ev.target.value=''};
+$('ss').onclick=()=>{const r=+$('sr').value;if(!(r>0&&r<=40&&Number.isInteger(r))||!$('sx').value.trim()||!$('su').value.trim()){tt('Check the settings values.',1);return}
+DB.set={home:$('sh0').value,hsn:$('sx').value.trim(),uqc:$('su').value.trim(),rate:r};persist();$('s').value=DB.set.home;pv();tt('Settings saved. They apply to new sales only.')};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+reset();banner();
+</script></body></html>
