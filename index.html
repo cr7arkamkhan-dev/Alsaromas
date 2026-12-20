@@ -62,7 +62,7 @@ tr.new td{background:#e4f6e8}.x{padding:4px 8px;border:1px solid var(--bad);colo
 <p class="h">Save the file into a shared Google Drive / OneDrive folder. On the other device, open that file here – entries are merged, nothing is ever removed.</p>
 <button class="btn" id="bk">Save backup file</button><button class="btn alt" id="sh">Share backup file…</button>
 <label for="lf">Load a backup file from another device</label><input id="lf" type="file" accept=".json"><p class="h" id="lm"></p></div>
-<div class="card"><b>Settings</b><p class="h">Used automatically for every new sale.</p>
+<div class="card"><b>Settings</b><p class="h">Used automatically for every new sale. When you save a change, the app asks whether past sales should change too.</p>
 <label for="sh0">Your own state</label><select id="sh0"></select>
 <label for="sx">HSN code</label><input id="sx"><label for="su">Unit (UQC)</label><input id="su"><label for="sr">GST rate %</label><input id="sr" inputmode="numeric">
 <button class="btn alt" id="ss">Save settings</button></div></main>
@@ -75,7 +75,7 @@ let DB=load(),gm=0,sel='',lastId='';
 function load(){for(const k of[K,K+'_b']){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.entries)return d}catch(e){}}return{entries:[],set:{home:'27',hsn:'3303',uqc:'NOS',rate:18},lb:0}}
 function persist(){try{const s=JSON.stringify(DB);localStorage.setItem(K,s);localStorage.setItem(K+'_b',s);return localStorage.getItem(K)===s&&localStorage.getItem(K+'_b')===s}catch(e){return false}}
 const m2=p=>(p/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-function calc(e){const D=100+e.rate,G=e.amt,H=Math.floor((G*200+D)/(2*D)),T=G-H,nat=e.state===DB.set.home?'CGST':'IGST';
+function calc(e){const D=100+e.rate,G=e.amt,H=Math.floor((G*200+D)/(2*D)),T=G-H,nat=e.state===(e.home||DB.set.home)?'CGST':'IGST';
 const CG=nat==='CGST'?(T+1>>1):0;return{H,T,nat,CG,SG:nat==='CGST'?T-CG:0,IG:nat==='IGST'?T:0}}
 function gstOK(g){if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))return false;const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';let s=0;
 for(let i=0;i<14;i++){const p=A.indexOf(g[i])*(i%2?2:1);s+=Math.floor(p/36)+p%36}return A[(36-s%36)%36]===g[14]}
@@ -101,7 +101,7 @@ if(!n)E.push('3. Enter the customer name.');if(!s)E.push('4. Choose the state.')
 if(gm){if(!gstOK(g))E.push('5. The GST number is not valid. Check every character.');else if(s&&g.slice(0,2)!==s)E.push('5. GST number starts with '+g.slice(0,2)+' ('+(ST[g.slice(0,2)]||'?')+') but state chosen is '+ST[s]+'.')}
 if(!/^\d+(\.\d{1,2})?$/.test(a)||+a<=0)E.push('7. Enter the amount in numbers only (up to 2 decimals).');if(!/^[1-9]\d*$/.test(q))E.push('8. Quantity must be a whole number.');
 if(err(E))return;
-const e={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),ts:Date.now(),date:d,bill:b,name:n,state:s,gstin:gm?g:'',place:c?c+', '+ST[s]:ST[s],amt:Math.round(a*100),qty:+q,rate:DB.set.rate,hsn:DB.set.hsn,uqc:DB.set.uqc,voided:false};
+const e={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),ts:Date.now(),date:d,bill:b,name:n,state:s,gstin:gm?g:'',place:c?c+', '+ST[s]:ST[s],amt:Math.round(a*100),qty:+q,rate:DB.set.rate,home:DB.set.home,hsn:DB.set.hsn,uqc:DB.set.uqc,voided:false};
 DB.entries.push(e);if(!persist()){DB.entries.pop();err(['Could not save on this device (storage full or blocked). Go to “Backup &amp; devices” and save a backup now.']);return}
 lastId=e.id;sel=mk(e);banner();tt('Saved ✓ Bill '+b+' – ₹'+m2(e.amt)+'. Tap “Sheet” to see it.');reset()}
 function renderSheet(){const ms=[...new Set(DB.entries.map(mk))].sort().reverse();if(!ms.length){$('m').innerHTML='';$('tb').innerHTML='<p style="padding:14px">No sales yet. Add your first sale.</p>';$('cx').innerHTML='';return}
@@ -174,7 +174,16 @@ $('bk').onclick=()=>{dl(bfile(),bfile().name);marked();tt('Backup file saved –
 $('sh').onclick=async()=>{const f=bfile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});marked()}catch(e){}}else tt('Sharing is not available here – use “Save backup file”.',1)};
 $('lf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const r=merge(JSON.parse(await f.text()));$('lm').textContent='Done: '+r.add+' new, '+r.upd+' updated.'+(r.dup.length?' WARNING: same bill number on two entries: '+r.dup.join(', ')+'. Check the Sheet and cancel the wrong one.':'');tt('Backup merged ✓')}catch(e){tt('That file could not be read.',1)}ev.target.value=''};
 $('ss').onclick=()=>{const r=+$('sr').value;if(!(r>0&&r<=40&&Number.isInteger(r))||!$('sx').value.trim()||!$('su').value.trim()){tt('Check the settings values.',1);return}
-DB.set={home:$('sh0').value,hsn:$('sx').value.trim(),uqc:$('su').value.trim(),rate:r};persist();$('s').value=DB.set.home;pv();tt('Settings saved. They apply to new sales only.')};
+const nw={home:$('sh0').value,hsn:$('sx').value.trim(),uqc:$('su').value.trim(),rate:r},lab={home:'Your state',hsn:'HSN code',uqc:'Unit',rate:'GST rate %'},v=(k,o)=>k==='home'?ST[o[k]]:o[k];
+const ch=Object.keys(nw).filter(k=>nw[k]!==DB.set[k]);if(!ch.length){tt('No changes to save.');return}
+const txt=ch.map(k=>lab[k]+': '+v(k,DB.set)+' → '+v(k,nw)).join('\n'),n=DB.entries.length;let all=false;
+if(n&&confirm('Settings change:\n'+txt+'\n\nOK = apply to ALL '+n+' saved sales AND new sales.\nCancel = next question.'))all=true;
+else if(!confirm('Apply to NEW sales only?\n(Past sales stay exactly as they are.)\n\nOK = yes, new sales only.\nCancel = stop, change nothing.'))return;
+if(all&&!confirm('Final check: this will change the GST figures of '+n+' past sales.\nTip: save a backup file first.\n\nOK = change them now.\nCancel = stop, change nothing.'))return;
+const snap=JSON.stringify(DB);DB.set=nw;if(all)DB.entries.forEach(e=>{ch.forEach(k=>e[k]=nw[k]);e.ts=Date.now()});
+(DB.log=DB.log||[]).push({t:Date.now(),ch:txt,scope:all?'all sales':'new sales only',n:all?n:0});
+if(!persist()){DB=JSON.parse(snap);tt('Could not save the settings. Nothing was changed.',1);return}
+$('s').value=DB.set.home;pv();banner();tt(all?'Done ✓ '+n+' past sales and all new sales now use the new settings.':'Saved ✓ New sales will use the new settings.')};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 reset();banner();
